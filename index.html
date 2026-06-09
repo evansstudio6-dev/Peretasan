@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM CRITICAL WARNING</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #050505;
+            color: #00ff00;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            user-select: none;
+        }
+
+        /* Efek glitch merah saat panik dimulai */
+        .glitch-bg {
+            animation: flash 0.5s infinite;
+        }
+
+        @keyframes flash {
+            0% { background-color: #050505; }
+            50% { background-color: #2a0000; }
+            100% { background-color: #050505; }
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .danger-title {
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        #console {
+            flex-grow: 1;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff00;
+            overflow-y: hidden;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+
+        .success { color: #00ff00; }
+        .warn { color: #ffff00; }
+        .crit { color: #ff0000; font-weight: bold; }
+
+        .progress-box {
+            border: 1px solid #ff0000;
+            padding: 15px;
+            background: rgba(20, 0, 0, 0.6);
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            border: 1px solid #ff0000;
+            margin-top: 10px;
+            position: relative;
+            background: #111;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ff0000;
+            transition: width 0.1s linear;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 0;
+            left: 0;
+            color: #fff;
+            font-size: 0.8rem;
+            line-height: 20px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #555;
+        }
+
+        /* Overlay Fullscreen untuk jumpscare kepanikan */
+        #ransom-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            color: #ff0000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 30px;
+            text-align: center;
+            visibility: hidden;
+        }
+
+        .countdown {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #fff;
+            text-shadow: 0 0 10px #ff0000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="danger-title">⚠️ SYSTEM BREACH DETECTED ⚠️</div>
+        <p style="font-size: 0.8rem; color: #888; margin-top: 5px;">Trojan.Android.CortexX.Exploit</p>
+    </header>
+
+    <div id="console"></div>
+
+    <div class="progress-box" id="pBox">
+        <div id="pLabel" class="crit">MENGUNDUH SELURUH FOTO ISI GALERI...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="pFill"></div>
+            <div class="progress-text" id="pPercent">0%</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>IP Target: <span id="user-ip">Loading...</span> | OS: Detected</p>
+    </footer>
+
+    <div id="ransom-overlay">
+        <h1 style="font-size: 2rem; margin-bottom: 10px;">🔒 DEVICE TOTAL LOCKOUT 🔒</h1>
+        <p style="color: #fff;">Seluruh data Anda (WhatsApp, Foto, Kontak, dan Mobile Banking) telah di-enkripsi dan dikirim ke server luar negeri.</p>
+        <p style="margin-top: 15px; color: #ffff00;">Sistem akan memformat ulang perangkat secara permanen dalam:</p>
+        <div class="countdown" id="timer">05:00</div>
+        <p style="font-size: 0.8rem; color: #555;">Jangan matikan perangkat atau proses penghapusan akan dipercepat.</p>
+    </div>
+
+    <script>
+        // Simulasi IP Palsu biar kelihatan meyakinkan
+        const fakeIps = ["192.168.1.102", "180.242.105.4", "112.215.67.23"];
+        document.getElementById('user-ip').innerText = fakeIps[Math.floor(Math.random() * fakeIps.length)];
+
+        const consoleElem = document.getElementById('console');
+        const logs = [
+            { text: "[*] Initializing exploit payload...", type: "success" },
+            { text: "[*] Bypassing Google Play Protect...", type: "success" },
+            { text: "[!] WARNING: Root access granted spontaneously.", type: "warn" },
+            { text: "[*] Connecting to Command & Control Server (cortex_v4.net)...", type: "success" },
+            { text: "[+] Connection established via Port 443.", type: "success" },
+            { text: "[*] Scanning local directories...", type: "success" },
+            { text: "[+] Found: /storage/emulated/0/DCIM/ (Fotos)", type: "warn" },
+            { text: "[+] Found: /storage/emulated/0/WhatsApp/Media/", type: "warn" },
+            { text: "[+] Found: Keystore / Android_Biometric_Data", type: "crit" },
+            { text: "[*] Injecting screen capture loop...", type: "success" },
+            { text: "[!] Stealing contact list (342 entries found)...", type: "warn" },
+            { text: "[*] Accessing Front Camera... [OK]", type: "crit" },
+            { text: "[*] Extracting SMS database (OTP bypass active)...", type: "crit" },
+            { text: "[*] Preparing package upload...", type: "success" }
+        ];
+
+        let logIndex = 0;
+
+        function addLog() {
+            if (logIndex < logs.length) {
+                const log = logs[logIndex];
+                const div = document.createElement('div');
+                div.className = `log-entry ${log.type}`;
+                div.innerText = log.text;
+                consoleElem.appendChild(div);
+                consoleElem.scrollTop = consoleElem.scrollHeight;
+                logIndex++;
+                setTimeout(addLog, Math.random() * 600 + 300); // Kecepatan log acak
+            } else {
+                // Setelah log selesai, mulai download galeri palsu
+                setTimeout(startDownload, 1000);
+            }
+        }
+
+        // Mulai jalankan log setelah 1 detik halaman dibuka
+        setTimeout(addLog, 1000);
+
+        // Fungsi progress bar download palsu
+        const pBox = document.getElementById('pBox');
+        const pFill = document.getElementById('pFill');
+        const pPercent = document.getElementById('pPercent');
+        const pLabel = document.getElementById('pLabel');
+        let progress = 0;
+
+        function startDownload() {
+            pBox.style.display = 'block';
+            document.body.classList.add('glitch-bg');
+            
+            const interval = setInterval(() => {
+                if (progress < 100) {
+                    progress += Math.floor(Math.random() * 5) + 1;
+                    if (progress > 100) progress = 100;
+                    pFill.style.width = progress + '%';
+                    pPercent.innerText = progress + '%';
+                    
+                    if(progress > 40 && progress < 75) {
+                        pLabel.innerText = "MENGUNDUH DATA WHATSAPP & PASSWORD CACHE...";
+                    } else if (progress >= 75) {
+                        pLabel.innerText = "MENGIRIM KORDINASI LOKASI GPS PERANGKAT...";
+                    }
+                } else {
+                    clearInterval(interval);
+                    // Setelah beres download, munculkan ransomware screen!
+                    setTimeout(triggerRansom, 1000);
+                }
+            }, 150);
+        }
+
+        // Tampilan Akhir Kunci Total
+        function triggerRansom() {
+            const overlay = document.getElementById('ransom-overlay');
+            overlay.style.visibility = 'visible';
+            
+            // Hitung mundur 5 menit biar panik
+            let time = 300; 
+            const timerElem = document.getElementById('timer');
+            
+            setInterval(() => {
+                let minutes = Math.floor(time / 60);
+                let seconds = time % 60;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                timerElem.innerText = `${minutes}:${seconds}`;
+                if(time > 0) time--;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
